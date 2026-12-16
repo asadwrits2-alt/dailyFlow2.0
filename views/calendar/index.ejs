@@ -1,0 +1,121 @@
+<%- include('../partials/layout_top', { title: t('nav_calendar'), pageTitle: 'nav_calendar' }) %>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= t('islamic_shamsi_calendar') %></h1>
+    <p class="page-sub"><%= t('today') %>: <strong><%= fmtDate(today) %></strong> · <strong class="hijri-strong"><%= todayHijri %></strong></p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="/calendar?mode=<%= mode %>"><%= t('today') %></a>
+</div>
+
+<!-- mode switch -->
+<div class="seg seg-full">
+  <a class="seg-item <%= mode === 'shamsi' ? 'active' : '' %>" href="/calendar?mode=shamsi&date=<%= anchor %>&day=<%= selected %>"><%= t('shamsi') %></a>
+  <a class="seg-item <%= mode === 'hijri' ? 'active' : '' %>" href="/calendar?mode=hijri&date=<%= anchor %>&day=<%= selected %>"><%= t('hijri') %></a>
+</div>
+
+<section class="card">
+  <div class="cal-month-head">
+    <a class="icon-btn" href="/calendar?mode=<%= mode %>&date=<%= prevAnchor %>&day=<%= selected %>" aria-label="Previous">‹</a>
+    <div class="cal-month-titles">
+      <div class="cal-month-main"><%= mode === 'hijri' ? titleHijri : titleShamsi %></div>
+      <div class="cal-month-sub"><%= mode === 'hijri' ? titleShamsi : titleHijri %></div>
+    </div>
+    <a class="icon-btn" href="/calendar?mode=<%= mode %>&date=<%= nextAnchor %>&day=<%= selected %>" aria-label="Next">›</a>
+  </div>
+
+  <div class="cal-nav-row">
+    <span><%= t('shamsi') %>:
+      <a href="/calendar?mode=shamsi&date=<%= shamsiPrev %>&day=<%= selected %>">‹ <%= t('prev_month') %></a> ·
+      <a href="/calendar?mode=shamsi&date=<%= shamsiNext %>&day=<%= selected %>"><%= t('next_month') %> ›</a>
+    </span>
+    <span><%= t('hijri') %>:
+      <a href="/calendar?mode=hijri&date=<%= hijriPrev %>&day=<%= selected %>">‹ <%= t('prev_month') %></a> ·
+      <a href="/calendar?mode=hijri&date=<%= hijriNext %>&day=<%= selected %>"><%= t('next_month') %> ›</a>
+    </span>
+  </div>
+
+  <div class="dual-cal-grid">
+    <% for (const d of ['mon','tue','wed','thu','fri','sat','sun']) { %>
+      <div class="cal-head"><%= t(d) %></div>
+    <% } %>
+    <% for (const c of cells) { %>
+      <a class="dual-cell <%= c.inMonth ? '' : 'cal-out' %> <%= c.isToday ? 'dual-today' : '' %> <%= c.isSelected ? 'dual-selected' : '' %> <%= c.ramadan ? 'dual-ramadan' : '' %>"
+         href="/calendar?mode=<%= mode %>&date=<%= anchor %>&day=<%= c.ymd %>"
+         title="<%= fmtDate(c.ymd) %> · <%= hijriDate(c.ymd) %><% for (const e of c.events) { %> · <%= t(e) %><% } %>">
+        <span class="dual-greg"><%= mode === 'hijri' ? c.hijriDay : c.gregDay %><% if (c.events.length) { %><span class="dual-star">★</span><% } %></span>
+        <span class="dual-hijri"><%= mode === 'hijri' ? c.gregDay : c.hijriDay %></span>
+        <% if (c.taskCount || c.eventCount) { %><span class="dual-dots"><% if (c.taskCount) { %><i class="dot dot-task"></i><% } %><% if (c.eventCount) { %><i class="dot dot-event"></i><% } %></span><% } %>
+      </a>
+    <% } %>
+  </div>
+  <p class="cal-legend">
+    <span class="dual-star">★</span> <%= t('important_islamic_date') %> ·
+    <span class="legend-ramadan"></span> <%= t('ramadan') %> ·
+    <%= t('big_number_hint') %>
+  </p>
+  <p class="empty"><%= t('moon_sighting_note') %></p>
+</section>
+
+<div class="grid-2">
+  <!-- selected day -->
+  <section class="card">
+    <h2 class="card-title"><%= fmtDate(selected) %> · <%= selectedHijri %></h2>
+    <% if (selectedEvents.length) { %>
+      <ul class="item-list">
+        <% for (const e of selectedEvents) { %>
+          <li class="item-row"><span class="dual-star">★</span><div class="item-main"><span class="item-title"><%= t(e) %></span></div></li>
+        <% } %>
+      </ul>
+    <% } %>
+    <% if (dayEvents.length) { %>
+      <h3 class="cal-subhead"><%= t('schedule') %></h3>
+      <ul class="item-list">
+        <% for (const ev of dayEvents) { %>
+          <li class="item-row">
+            <span class="event-dot"></span>
+            <div class="item-main"><span class="item-title"><%= ev.title %></span><span class="item-meta"><%= ev.start_time %> · <%= t(ev.workspace) %></span></div>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <% if (dayTasks.length) { %>
+      <h3 class="cal-subhead"><%= t('tasks') %></h3>
+      <ul class="item-list">
+        <% for (const task of dayTasks) { %>
+          <li class="item-row">
+            <div class="item-main"><span class="item-title <%= task.status === 'completed' ? 'struck' : '' %>"><%= task.title %></span>
+            <span class="item-meta"><%= t(task.workspace) %><% if (task.due_time) { %> · <%= task.due_time %><% } %></span></div>
+            <span class="badge prio-<%= task.priority %>"><%= t(task.priority) %></span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <% if (!selectedEvents.length && !dayEvents.length && !dayTasks.length) { %>
+      <p class="empty"><%= t('nothing_this_day') %></p>
+    <% } %>
+    <div class="quick-actions" style="margin-top:12px">
+      <a class="quick-action" href="/tasks/new?date=<%= selected %>"><span class="qa-icon qa-task">＋</span><%= t('quick_add_task') %></a>
+      <a class="quick-action" href="/schedule/new?date=<%= selected %>"><span class="qa-icon qa-note">＋</span><%= t('add_event') %></a>
+    </div>
+  </section>
+
+  <!-- upcoming important dates -->
+  <section class="card">
+    <h2 class="card-title"><%= t('upcoming_islamic_dates') %></h2>
+    <ul class="item-list">
+      <% for (const u of upcoming) { %>
+        <li class="item-row">
+          <span class="dual-star">★</span>
+          <div class="item-main">
+            <span class="item-title"><%= t(u.key) %></span>
+            <span class="item-meta"><%= fmtDate(u.date) %> · <%= hijriDate(u.date) %></span>
+          </div>
+          <span class="chip"><%= u.inDays === 0 ? t('today') : u.inDays + ' ' + t('days_left') %></span>
+        </li>
+      <% } %>
+    </ul>
+  </section>
+</div>
+
+<%- include('../partials/layout_bottom') %>

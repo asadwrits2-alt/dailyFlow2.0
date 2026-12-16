@@ -1,0 +1,20 @@
+{
+  "name": "dailyflow",
+  "version": "1.1.0",
+  "description": "DailyFlow - Personal & Jamia Daily Manager with Islamic & Shamsi calendar: tasks, schedule, reminders, notes, expenses, projects and reports.",
+  "main": "server.js",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "postinstall": "node scripts/gen-icons.js"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "libsql": "0.5.29"
+  }
+}
